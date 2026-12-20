@@ -1,0 +1,43 @@
+name: 反馈文档问题
+description: 指出说明不清、示例错误、链接失效或缺失的操作步骤。
+title: "[文档] "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **公开提交**：GitHub 账号和内容对所有人可见。只引用 AI Delivery 的公开文档，不要粘贴业务仓库地址、本机路径、私有截图或安全漏洞细节。
+        [先查已有反馈](https://github.com/Gladium-Zz/codestyle/issues?q=is%3Aissue) · [如何脱敏](https://github.com/Gladium-Zz/codestyle/blob/main/FEEDBACK.md)
+  - type: dropdown
+    id: version
+    attributes:
+      label: AI Delivery 版本
+      options: ["2.2", "2.1", "2.0", "1.0", "main / 其他版本", "未知"]
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: 文档与章节
+      placeholder: 例如：README.md → 初始化提示词
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 哪里不清楚或无法照做
+      description: 请指出具体句子、命令或缺少的步骤，以及它造成的影响。
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: 建议的说明或修订
+      description: 可填写能帮助你继续操作的例子或预期结果。
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 公开前确认
+      options:
+        - label: 我已检查标题和正文，移除密钥、个人信息和非公开项目资料，同意公开提交。
+          required: true

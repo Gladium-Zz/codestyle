@@ -1,0 +1,65 @@
+name: 模型或 Agent 兼容性
+description: 报告规则加载、角色调用、模型切换或跨会话行为差异。
+title: "[兼容性] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **公开提交**：GitHub 账号和内容对所有人可见。请只描述行为差异，不要上传会话记录、账号配置、密钥、私有项目资料或安全漏洞细节。
+        [先查已有反馈](https://github.com/Gladium-Zz/codestyle/issues?q=is%3Aissue) · [如何脱敏](https://github.com/Gladium-Zz/codestyle/blob/main/FEEDBACK.md)
+  - type: dropdown
+    id: version
+    attributes:
+      label: AI Delivery 版本
+      options: ["2.2", "2.1", "2.0", "1.0", "main / 其他版本", "未知"]
+    validations:
+      required: true
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent 产品
+      options: ["OpenCode", "Claude Code", "WorkBuddy / CodeBuddy", "Codex", "网页聊天", "其他或跨产品", "未知"]
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: 模型与产品版本
+      placeholder: 例如：Qwen4-Max → GLM-5.3；可补充客户端版本
+  - type: input
+    id: framework
+    attributes:
+      label: 技术框架
+      description: 只填公开的框架名称和版本。
+  - type: dropdown
+    id: mode
+    attributes:
+      label: 工作模式
+      options: ["探索 Explore", "工程 Engineering", "维护 Maintenance", "未知"]
+  - type: textarea
+    id: actual
+    attributes:
+      label: 观察到的行为与影响
+      placeholder: 例如：换模型后，同一模块出现两种错误处理方式。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为
+      description: 希望沿用哪条规则、样板或已确认的决定？
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤、对比或建议
+      description: 可说明使用启动书还是完整模板、换会话前后的差异、是否重复出现。请区分实测与推测。
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 公开前确认
+      options:
+        - label: 我已检查标题和正文，移除密钥、个人信息和非公开项目资料，同意公开提交。
+          required: true

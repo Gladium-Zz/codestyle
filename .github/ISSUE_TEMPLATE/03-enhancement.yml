@@ -1,0 +1,43 @@
+name: 提出改进建议
+description: 描述希望改善的使用场景和判断改进有效的方法。
+title: "[建议] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **公开提交**：GitHub 账号和内容对所有人可见。请用通用场景举例，省略公司名称、客户信息、内部需求文档和安全漏洞细节。
+        [先查已有反馈](https://github.com/Gladium-Zz/codestyle/issues?q=is%3Aissue) · [如何脱敏](https://github.com/Gladium-Zz/codestyle/blob/main/FEEDBACK.md)
+  - type: dropdown
+    id: version
+    attributes:
+      label: AI Delivery 版本
+      options: ["2.2", "2.1", "2.0", "1.0", "main / 其他版本", "未知"]
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景与困难
+      placeholder: 例如：多个变更一起发布时，需要逐个查找仍未验证的用例。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: 希望达到的效果
+      description: 什么结果能证明问题得到改善？不需要先设计实现方案。
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 已尝试的办法或备选方案
+      description: 可说明现有办法的代价、建议的取舍和希望保留的行为。
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 公开前确认
+      options:
+        - label: 我已检查标题和正文，移除密钥、个人信息和非公开项目资料，同意公开提交。
+          required: true

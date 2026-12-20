@@ -1,8 +1,12 @@
-# AI 软件项目交付手册 · 2.1
+# AI 软件项目交付手册 · 2.2
 
 给需要长期维护软件的个人和小团队。你提供需求和框架约束，Agent 负责整理规格、提出设计、拆分版本、实现、验证和交接。**你保留业务取舍、重大设计和上线放行权。**
 
 **快速入口**：[初始化提示词](#初始化提示词) · [单文件启动书](START.md) · [Qwen 与 GLM 协作示例](examples/dual-review/README.md) · [三种任务示例](examples/decisions.md) · [升级指南](CHANGELOG.md) · [平台适配](PLATFORMS.md)
+
+**反馈 AI Delivery**：[工具或流程问题](https://github.com/Gladium-Zz/codestyle/issues/new?template=01-bug.yml) · [模型或 Agent 兼容性](https://github.com/Gladium-Zz/codestyle/issues/new?template=02-compatibility.yml) · [改进建议](https://github.com/Gladium-Zz/codestyle/issues/new?template=03-enhancement.yml) · [文档问题](https://github.com/Gladium-Zz/codestyle/issues/new?template=04-documentation.yml) · [查已有反馈](https://github.com/Gladium-Zz/codestyle/issues?q=is%3Aissue)
+
+提交需登录 GitHub，账号和内容公开。请勿提交私有代码、密钥、原始日志或漏洞细节。可先让 Agent [整理脱敏草案](FEEDBACK.md)：**“请帮我整理这次使用 AI Delivery 遇到的问题，只给我预览，不要提交。”**
 
 ## 初始化提示词
 
@@ -11,7 +15,7 @@
 3. **发送后先看方案**：核对本期范围、备选方案、验收条件和待确认问题。确认后再让 Agent 开工，回复示例见[你需要做哪些决定](#你需要做哪些决定)。
 
 ```text
-请按照 AI Delivery 2.1 规范完成本项目。
+请按照 AI Delivery 2.2 规范完成本项目。
 
 项目需求：见附件。
 技术框架要求：……
@@ -91,6 +95,7 @@ Token 预算充足，优先保证工程质量、架构合理性、代码一致�
 | [决策记录](project/docs/delivery/templates/decision.md) · [发布记录](project/docs/delivery/templates/release.md) | 长期技术取舍、候选版本验收、发布与恢复 |
 | [完整样例](examples/export-report/change.md) · [样例用例](examples/export-report/cases.json) | 按“导出业务报表”演示从需求到用例，保留未验证状态 |
 | [平台适配](PLATFORMS.md) | 三种产品、其他模型和可选的 OpenSpec 接法 |
+| [反馈指南](FEEDBACK.md) · [Agent 整理规范](project/docs/delivery/FEEDBACK.md) | 选择表单、预览脱敏草案、跟踪修复及验证结果 |
 
 ## 如何检验这套流程确实适合你的团队
 
@@ -110,7 +115,7 @@ python3 project/tools/check_delivery.py examples/export-report --candidate build
 
 第一条给出轻量维护建议，第二条应通过，第三条应失败：样例没有执行测试。实际项目在项目根目录运行，工具路径去掉 `project/`。`--plan` 和 `--candidate` 均可加 `--baseline <已批准变更目录>`，防止删掉用例后仍显示覆盖完整。详见[交付流程](project/docs/delivery/PLAYBOOK.md)。
 
-**2.1 双模型演示**：先看流程建议和同题提示，再检查[模拟互评](examples/dual-review/README.md)。最后一条预期退出 `1`，指出内存预算问题 `D-02` 尚未解决。
+**双模型演示**：先看流程建议和同题提示，再检查[模拟互评](examples/dual-review/README.md)。最后一条预期退出 `1`，指出内存预算问题 `D-02` 尚未解决。
 
 ```sh
 python3 -B project/tools/plan_delivery.py --mode explore --scope system --impact architecture --collaboration dual

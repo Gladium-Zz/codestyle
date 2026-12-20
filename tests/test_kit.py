@@ -6,6 +6,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT / "project"
+FORMS = ROOT / ".github/ISSUE_TEMPLATE"
+ISSUES = "https://github.com/Gladium-Zz/codestyle/issues"
 
 
 class KitTests(unittest.TestCase):
@@ -62,3 +64,31 @@ class KitTests(unittest.TestCase):
         text = (PROJECT / "docs/delivery/CALIBRATION.md").read_text(encoding="utf-8")
         scores = re.findall(r"^\| [^|\n]+ \| (\d+) \|", text, re.MULTILINE)
         self.assertEqual(sum(map(int, scores)), 100)
+
+    def test_feedback_links_match_upstream_forms(self):
+        templates = {p.name for p in FORMS.glob("*.yml")} - {"config.yml"}
+        self.assertEqual(len(templates), 4)
+        urls = {f"{ISSUES}/new?template={name}" for name in templates}
+        for path in (ROOT / "README.md", ROOT / "FEEDBACK.md", PROJECT / "docs/delivery/FEEDBACK.md"):
+            text = path.read_text(encoding="utf-8")
+            links = re.findall(r"\]\(([^)]+/issues/new\?[^)]+)\)", text)
+            self.assertCountEqual(links, urls, path)
+        self.assertIn(f"{ISSUES}/new/choose", (ROOT / "START.md").read_text(encoding="utf-8"))
+
+    def test_feedback_is_opt_in_and_separate_from_business_issues(self):
+        self.assertFalse((PROJECT / ".github/ISSUE_TEMPLATE").exists())
+        for path in (ROOT / "START.md", PROJECT / "AGENTS.md"):
+            text = path.read_text(encoding="utf-8")
+            for rule in ("禁止自动上报", "业务项目", "docs/delivery/FEEDBACK.md"):
+                self.assertIn(rule, text, path)
+
+    def test_feedback_publication_notice_and_consent(self):
+        # Offline smoke check of the checked-in layout, without a YAML dependency.
+        chooser = (FORMS / "config.yml").read_text(encoding="utf-8")
+        self.assertIn("blank_issues_enabled: false", chooser.splitlines())
+        for path in FORMS.glob("[0-9]*.yml"):
+            text = path.read_text(encoding="utf-8")
+            self.assertIn("GitHub 账号和内容对所有人可见", text, path)
+            self.assertIn("安全漏洞细节", text, path)
+            self.assertRegex(text, r"- type: checkboxes\s+id: privacy\s+attributes:", path)
+            self.assertRegex(text, r"- label: .*同意公开提交。\s+required: true\s*\Z", path)

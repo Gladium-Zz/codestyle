@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 查找已有反馈和修复记录
+    url: https://github.com/Gladium-Zz/codestyle/issues?q=is%3Aissue
+    about: 搜索已打开和已关闭的 Issue，在同类问题下补充脱敏信息。
+  - name: 让 Agent 帮我整理反馈
+    url: https://github.com/Gladium-Zz/codestyle/blob/main/FEEDBACK.md
+    about: 查看可复制的提示词、脱敏示例和敏感问题处理方式。

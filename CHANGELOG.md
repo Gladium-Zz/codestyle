@@ -1,5 +1,17 @@
 # 版本和迁移
 
+## v2.2
+
+新增 [GitHub 反馈入口](https://github.com/Gladium-Zz/codestyle/issues/new/choose)：工具或流程问题、模型与 Agent 兼容性、改进建议、文档问题。提交需要登录，账号和内容公开。可先让 Agent 整理脱敏草案，默认不联网、不上报。
+
+[反馈指南](FEEDBACK.md)说明如何检索重复问题、核实原因、补回归验证、关联目标版本和回复修复结果。反馈记录集中在当前 GitHub 仓库，不增加后端、第三方表单、运行时依赖或后台任务。
+
+### 从 2.1 升级
+
+- **只用启动书**：换用 [START.md](START.md)，初始化提示词见 [README](README.md#初始化提示词)。不需要重新立项。
+- **已集成模板**：按需合入 `project/AGENTS.md` 的反馈段和 `project/docs/delivery/FEEDBACK.md`。原工具、角色权限和验收记录格式保持不变。仓库根目录的 `.github/ISSUE_TEMPLATE/` 仅服务于 AI Delivery，勿复制到业务项目。
+- **检查**：让 Agent 根据虚构的交接遗漏生成草案，核对目标为 AI Delivery、敏感内容已移除、尚未发送。无需发布测试 Issue。若不使用反馈功能，保留原有项目配置即可。
+
 ## v2.1
 
 新增[独立设计与交叉评审](project/docs/delivery/COLLABORATION.md)、[模型试用与评分](project/docs/delivery/CALIBRATION.md)和[Qwen / GLM 使用示例](examples/dual-review/README.md)。有实质取舍时再启用；只用一个模型也可继续按原流程工作。默认两轮为上限，未决事项需明确处置。
