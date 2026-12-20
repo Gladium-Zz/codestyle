@@ -126,3 +126,15 @@ python3 -B project/tools/design_review.py check examples/dual-review
 工具不执行项目代码、不联网、不写入配置。检查器只检查记录的结构、覆盖关系、候选版本及可选的基线差异；不能验证证据真伪、测试质量、需求是否遗漏或是否获准上线。模板包回归测试：`python3 -B -m unittest discover -s tests`。
 
 **能力边界**：通用的是协作方法和验收依据。不同版本的工具、LLM 和执行环境有各自的限制。框架选择、性能目标、安全要求、实际 CI 和发布方式在立项后按项目落实。没有任何模板能保证所有模型一次生成可上线的系统。
+
+## 如何反馈 AI Delivery 的使用问题
+
+你可以直接[打开 GitHub 反馈表单](https://github.com/Gladium-Zz/codestyle/issues/new/choose)，也可以把下面这段话发给正在使用的 Agent：
+
+```text
+请帮我整理这次使用 AI Delivery 遇到的问题，生成脱敏反馈报告，供我确认后提交到 GitHub。
+```
+
+Agent 会根据你允许使用的材料，整理问题描述、使用环境、复现步骤、预期结果和实际结果，并提供对应的反馈表单链接。尚未确认的信息会标为“未知”或“未复现”。
+
+**默认不自动上报任何信息。** 提交 GitHub Issue 需要登录，账号和内容均公开。请先检查草案，移除私有代码、密钥、个人信息和业务数据，再决定是否提交。详见[反馈指南](FEEDBACK.md)。
