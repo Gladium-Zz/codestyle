@@ -59,3 +59,27 @@ class PlannerTests(unittest.TestCase):
             result = self.cli("--mode", "maintenance", "--scope", "local", *args)
             self.assertEqual(result.returncode, 2)
             self.assertNotIn("Traceback", result.stderr)
+
+    def test_collaboration_is_optional_and_preserves_risk_and_permissions(self):
+        base = plan("explore", "local", ["privacy"])
+        self.assertNotIn("collaboration", base)
+        for mode in ("solo", "peer", "dual"):
+            p = plan("explore", "local", ["privacy"], collaboration=mode)
+            for key in ("tier", "stop", "next", "cadence", "evidence"):
+                self.assertEqual(p[key], base[key])
+            self.assertIn("collaboration", p)
+        self.assertIn("缺口", plan("engineering", "system", ["none"],
+                                 collaboration="solo")["collaboration"])
+
+    def test_lite_does_not_require_dual_design(self):
+        p = plan("maintenance", "local", ["none"], collaboration="dual")
+        self.assertNotIn("COLLABORATION.md", p["read"])
+        self.assertIn("无需双方案", p["collaboration"])
+
+    def test_dual_cli(self):
+        result = self.cli("--mode", "explore", "--scope", "system", "--impact",
+                          "architecture", "--collaboration", "dual", "--json")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertIn("COLLABORATION.md", data["read"])
+        self.assertIn("最多两轮", data["collaboration"])

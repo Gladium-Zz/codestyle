@@ -1,0 +1,20 @@
+{
+  "round": 1,
+  "new_evidence": "",
+  "A": {
+    "model": "", "session": "", "independent": false,
+    "brief": "", "review_of": "", "review": "", "issues": ["D-01"]
+  },
+  "B": {
+    "model": "", "session": "", "independent": false,
+    "brief": "", "review_of": "", "review": "", "issues": []
+  },
+  "issues": {
+    "D-01": {
+      "question": "", "owner": "", "state": "open",
+      "resolution": "", "evidence": ""
+    }
+  },
+  "recommendation": "",
+  "reason": ""
+}

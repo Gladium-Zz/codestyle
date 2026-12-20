@@ -34,7 +34,7 @@
 | 新会话或表现未知 | `standard`：每次一项任务，用样板、反例和测试核对结果 | 连续两个同类任务检查与评审通过、无越界时可扩大批次 |
 | 同领域已验证可靠，能自行发现边界并验证 | `proven`：可自主安排同一已批范围内的相邻任务、比较实现、补反例，逐项验证 | 换领域、失败、上下文缺失或评审发现漏项时缩小批次，先查明原因 |
 
-节奏只改变一次处理的任务量，不减少必要验证和审批。给能力强的模型明确结果、约束和评价方法，保留内部实现选择。
+节奏只改变一次处理的任务量，不减少必要验证和审批。给能力强的模型明确结果、约束和评价方法，保留内部实现选择。若需比较多个模型，按[试用与评分](CALIBRATION.md)记录同题表现及未测能力。
 
 ## 4. 按需取上下文
 
@@ -50,6 +50,9 @@
 python3 tools/plan_delivery.py --mode maintenance --scope local --impact none
 python3 tools/plan_delivery.py --mode engineering --scope feature --impact none --feedback proven
 python3 tools/plan_delivery.py --mode explore --scope system --impact migration --impact contract --json
+python3 tools/plan_delivery.py --mode explore --scope system --impact architecture --collaboration dual
 ```
+
+`--collaboration` 可选：`solo` 仅能自检，`peer` 有独立会话或真人复核，`dual` 可按需执行[双模型设计](COLLABORATION.md)。省略时保持 2.0 输出字段。该选项不改变风险分级，轻量任务仍走简化流程。
 
 工具仅根据输入给出阅读建议、下一步、节奏、证据和停止点。它不分析代码、不判断授权真伪、不变更文件。输出与项目硬约束冲突时遵守硬约束。

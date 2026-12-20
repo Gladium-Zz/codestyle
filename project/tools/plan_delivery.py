@@ -29,7 +29,18 @@ CADENCE = {
 }
 
 
-def plan(mode, scope, impacts, feedback="standard"):
+def collaboration_advice(tier, collaboration):
+    if tier == "lite":
+        return "默认单人完成，保留原有必需复核；无需双方案。"
+    if collaboration == "solo":
+        return "仅记录自检。需要独立复核时标明缺口，补齐前不得放行。"
+    if collaboration == "peer":
+        return "由获授权的独立会话或真人只读复核。一个模块只设一位写入者。"
+    return ("有实质选型且获授权时，同题隔离起草 A/B，收齐后交叉评审；"
+            "最多两轮，未决交负责人。无选型时只做必要复核。")
+
+
+def plan(mode, scope, impacts, feedback="standard", collaboration=None):
     impacts = sorted(set(impacts or ["unknown"]))
     if "none" in impacts and len(impacts) > 1:
         raise ValueError("none 不能与其他影响同时使用")
@@ -54,11 +65,16 @@ def plan(mode, scope, impacts, feedback="standard"):
     if elevated:
         stop.append("实施前核实影响并取得相应确认；继续无依赖任务。")
         evidence += "；".join(IMPACTS[i] for i in impacts) + "。"
-    return {
+    result = {
         "mode": mode, "scope": scope, "impact": impacts, "tier": tier,
         "read": read, "next": MODES[mode], "cadence": CADENCE[feedback],
         "evidence": evidence, "stop": "".join(stop),
     }
+    if collaboration is not None:
+        result["collaboration"] = collaboration_advice(tier, collaboration)
+        if tier != "lite" and collaboration != "solo":
+            read.append("COLLABORATION.md")
+    return result
 
 
 def main():
@@ -68,10 +84,12 @@ def main():
     parser.add_argument("--impact", action="append", choices=["none", *IMPACTS],
                         help="可重复；未指定按 unknown 处理。明确排除重大影响后才选 none")
     parser.add_argument("--feedback", choices=CADENCE, default="standard")
+    parser.add_argument("--collaboration", choices=("solo", "peer", "dual"),
+                        help="按可用条件建议自检、独立复核或双模型协作；不调用模型")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     try:
-        result = plan(args.mode, args.scope, args.impact, args.feedback)
+        result = plan(args.mode, args.scope, args.impact, args.feedback, args.collaboration)
     except ValueError as exc:
         parser.error(str(exc))
     if args.json:
@@ -82,6 +100,8 @@ def main():
     for key, title in (("next", "下一步"), ("cadence", "节奏"),
                        ("evidence", "证据"), ("stop", "边界")):
         print(f"{title}：{result[key]}")
+    if "collaboration" in result:
+        print(f"协作：{result['collaboration']}")
 
 
 if __name__ == "__main__":

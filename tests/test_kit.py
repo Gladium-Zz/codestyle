@@ -48,3 +48,17 @@ class KitTests(unittest.TestCase):
             text = path.read_text(encoding="utf-8")
             for rule in ("L1", "L2", "L3", "L4", "探索", "工程", "维护", "轻量", "标准", "增强"):
                 self.assertIn(rule, text)
+
+    def test_collaboration_in_standalone_and_installed_guides(self):
+        for path in (ROOT / "START.md", PROJECT / "AGENTS.md"):
+            text = path.read_text(encoding="utf-8")
+            for term in ("交叉评审", "两轮", "写入者", "自检", "未决"):
+                self.assertIn(term, text, path)
+            for name in ("COLLABORATION.md", "CALIBRATION.md"):
+                self.assertIn(name, text)
+                self.assertTrue((PROJECT / "docs/delivery" / name).is_file())
+
+    def test_calibration_rubric_has_100_points(self):
+        text = (PROJECT / "docs/delivery/CALIBRATION.md").read_text(encoding="utf-8")
+        scores = re.findall(r"^\| [^|\n]+ \| (\d+) \|", text, re.MULTILINE)
+        self.assertEqual(sum(map(int, scores)), 100)

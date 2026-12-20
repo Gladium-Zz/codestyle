@@ -1,0 +1,33 @@
+{
+  "round": 1,
+  "new_evidence": "",
+  "A": {
+    "model": "模拟作者甲", "session": "demo-a", "independent": true,
+    "brief": "8e33acfbd44fa35aa5e268ab8350c4d0de046b0d413c7c420ed25e7f907d2a7c",
+    "review_of": "B@dbd8358c9b60b22191f97c82967864eef3ddeb05654526f4cfcb154e9d872fd0",
+    "review": "计数与读取的可见数据可能不同。请验证两个语句之间插入一行的情况。",
+    "issues": ["D-01"]
+  },
+  "B": {
+    "model": "模拟作者乙", "session": "demo-b", "independent": true,
+    "brief": "8e33acfbd44fa35aa5e268ab8350c4d0de046b0d413c7c420ed25e7f907d2a7c",
+    "review_of": "A@e161f8fdbe83f9c762f3fe56fb2891790b95b4df197301a70850a0918f6576cb",
+    "review": "行数上限不能约束并发请求的总内存。缺少最长字段及可用预算。",
+    "issues": ["D-02"]
+  },
+  "issues": {
+    "D-01": {
+      "question": "B 是否保证超限时不发送文件？",
+      "owner": "设计负责人（模拟）", "state": "resolved",
+      "resolution": "排除原 B，保留并发插入反例作为回归场景。",
+      "evidence": "B.md 的两次读：计数 5000 → 另一事务提交匹配行 → 第二次读可见 5001 行。逻辑反例，未实测。"
+    },
+    "D-02": {
+      "question": "A 在目标并发下的内存峰值是否可接受？",
+      "owner": "服务负责人（模拟）", "state": "open",
+      "resolution": "", "evidence": ""
+    }
+  },
+  "recommendation": "仅建议优先验证 A，尚无实施批准。",
+  "reason": "单次受限查询避免两次读取的竞态；并发内存预算待定。"
+}

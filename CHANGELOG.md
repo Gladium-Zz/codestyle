@@ -1,5 +1,18 @@
 # 版本和迁移
 
+## v2.1
+
+新增[独立设计与交叉评审](project/docs/delivery/COLLABORATION.md)、[模型试用与评分](project/docs/delivery/CALIBRATION.md)和[Qwen / GLM 使用示例](examples/dual-review/README.md)。有实质取舍时再启用；只用一个模型也可继续按原流程工作。默认两轮为上限，未决事项需明确处置。
+
+### 从 2.0 升级
+
+1. **单文件使用**：换用 [START.md](START.md)。已有批准、样板与未交付工作保持有效，不需要重新立项。
+2. **已集成项目**：对比 `v2.0` 和 `v2.1` 的 `project/`。新增 `COLLABORATION.md` 和 `CALIBRATION.md`，合并项目入口、任务分级、角色、交付流程及变更和决策模板中的增量。保留本项目规则与已填记录。按需同步所用平台的 `delivery-design.md` 提示，不扩展工具权限。
+3. **可选离线工具**：更新 `plan_delivery.py` 后可加 `--collaboration solo|peer|dual`。采用双模型记录时增加 `templates/review.json` 和 `tools/design_review.py`，保留同目录 2.0 的 `check_delivery.py`。旧规划命令、`--plan`、`--candidate`、`--baseline` 和验收文件格式不变。
+4. **升级检查**：跑旧命令及 [README 演示](README.md)，核对轻量任务没有强制双方案，模拟评审仍因 D-02 未决而停止。回退可撤销本次模板差异，保留新增的决策与未决问题；已要求的复核改用等效人工检查。
+
+从 1.0 直接升级时，结合下方 2.0 的迁移清单一次合入最新版本。
+
 ## v2.0
 
 同一套启动方式，按实际任务调整约束、验证和工作量。两个输入仍是需求及框架要求。
