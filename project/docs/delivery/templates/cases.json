@@ -1,0 +1,15 @@
+{
+  "cases": [
+    {
+      "id": "TC-01",
+      "covers": ["AC-01"],
+      "level": "待填",
+      "given": "待填",
+      "when": "待填",
+      "then": "待填",
+      "status": "pending",
+      "candidate": "",
+      "evidence": ""
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "cases": [
+    {
+      "id": "TC-01", "covers": ["AC-01"], "level": "端到端",
+      "given": "主管可查看 21 条待办、3 条已完成，每页 20 条",
+      "when": "仅筛选待办，在第二页导出并解析 CSV",
+      "then": "恰有 21 条唯一待办，顺序与完整筛选结果一致，列只有工单号、状态",
+      "status": "pending", "candidate": "", "evidence": ""
+    },
+    {
+      "id": "TC-02", "covers": ["AC-01"], "level": "集成",
+      "given": "主管筛选条件没有匹配记录",
+      "when": "请求导出",
+      "then": "得到只含两列表头的文件，不回退到全量导出",
+      "status": "pending", "candidate": "", "evidence": ""
+    },
+    {
+      "id": "TC-03", "covers": ["AC-01", "AC-02"], "level": "数据库集成",
+      "given": "两个组织各有一条符合条件的工单，编号不同",
+      "when": "以第一个组织主管身份导出并解析文件",
+      "then": "只含第一条的工单号和状态，不含第二个组织的数据",
+      "status": "pending", "candidate": "", "evidence": ""
+    },
+    {
+      "id": "TC-04", "covers": ["AC-02"], "level": "接口",
+      "given": "普通客服能查看列表但没有导出权限",
+      "when": "直接请求导出接口",
+      "then": "响应为 403，响应体不含工单信息或下载地址",
+      "status": "pending", "candidate": "", "evidence": ""
+    },
+    {
+      "id": "TC-05", "covers": ["AC-03"], "level": "集成",
+      "given": "主管筛选得到恰好 5000 条",
+      "when": "导出并统计数据行",
+      "then": "恰好 5000 行数据，未截断、不含表头计数",
+      "status": "pending", "candidate": "", "evidence": ""
+    },
+    {
+      "id": "TC-06", "covers": ["AC-03"], "level": "端到端",
+      "given": "主管筛选得到 5001 条",
+      "when": "点击导出",
+      "then": "显示缩小范围的提示，接口未返回部分文件，浏览器无下载",
+      "status": "pending", "candidate": "", "evidence": ""
+    }
+  ]
+}
