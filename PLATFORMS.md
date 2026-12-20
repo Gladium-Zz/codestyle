@@ -6,7 +6,7 @@
 
 | 环境 | 使用随包的 `project/` 下哪些文件 | 如何确认 |
 |---|---|---|
-| OpenCode V2 | `AGENTS.md`、`.opencode/agents/` | 新会话请它说出项目规范和两个角色；先检查全局、根目录及子目录规则是否冲突 |
+| OpenCode V2 | `AGENTS.md`、`.opencode/agents/` | 新会话请它说出项目规范和三个角色；先检查全局、根目录及子目录规则是否冲突 |
 | Claude Code | `CLAUDE.md` 通过 `@AGENTS.md` 导入项目约定；角色在 `.claude/agents/` | 新会话用 `/memory` 核对入口，再确认实际规则。保留显式引用以兼容不能直接读取 AGENTS.md 的版本 |
 | WorkBuddy 代码开发 | `AGENTS.md`、`.codebuddy/agents/`；受限模式可能不加载工作区配置 | 如果已有 `CODEBUDDY.md` 或 `.codebuddy/CODEBUDDY.md`，在生效的入口明确要求先读根目录 `AGENTS.md`，再新建任务核对。已有规则只做差异合并 |
 | 其他 Agent、网页聊天或本地 LLM | 显式发送 `START.md`，进入项目后附上根规则、当前变更和相关参考文件 | 无法读仓库时每次带上最新交接信息和必要材料；模型只提供建议或补丁，测试和审批保持未验证直至拿到证据 |
@@ -20,14 +20,20 @@
 ```text
 现在不要写文件。请列出本项目实际采用的技术栈和禁止事项、参考模块和测试、
 当前变更尚未验证的行为、验证命令、必须人工批准的操作。每项注明来源路径。
-不要猜测。未填的基线请指出。你能否调用 delivery-qa 和 delivery-review？
+说出本轮模式、流程规模、可自主决定的事项和停止点。未填的基线请指出。
+你能否调用 delivery-design、delivery-qa 和 delivery-review？
 ```
 
 挑一条项目独有的约定核对答案。找不到文件时先检查打开的工作目录、文件可读性、产品版本及信任设置；无法自动加载就直接附文件。不要自行解除安全限制。对于默认自动记忆，定期核对是否与仓库已批准决策冲突。
 
 ## 角色协作
 
-随包为三种产品各提供 `delivery-qa`（规格到用例）和 `delivery-review`（只读评审）两个可选子 Agent。使用同一份 [角色卡](project/docs/delivery/ROLES.md)，不固定模型。其他角色由主会话依照角色卡分阶段承担。按需明确授权委派，例如：
+随包为三种产品各提供 `delivery-design`（方案评审）、`delivery-qa`（规格到用例）和 `delivery-review`（交付评审）三个可选子 Agent。使用同一份 [角色卡](project/docs/delivery/ROLES.md)，不固定模型。其他角色由主会话依照角色卡分阶段承担。按需明确授权委派，例如：
+
+```text
+请调用 delivery-design 评估以下已脱敏的目标、约束和设计材料：……
+先独立提出最简可行路径，再比较现状。指出哪项证据会改变推荐，不启动实验。
+```
 
 ```text
 请调用 delivery-qa，只阅读 docs/delivery/ROLES.md 和我提供的已批准规格，
@@ -60,7 +66,7 @@ openspec init --scope project --tools opencode,claude
 | 验收索引、评审和交接 | 在变更内另放精简 `change.md`，每条 `### AC-01 场景标题` 只链接对应规格场景，不再维护设计和任务副本 |
 | 用例及验证 | 相邻的 `cases.json` 或既有测试管理系统 |
 
-使用 `openspec validate --all --strict` 检查规格结构；随包检查器对准包含 `change.md` 和 `cases.json` 的变更目录。新增场景是否都进入 AC 索引仍须人工或专门 CI 核对。复核归档前后差异，保留验收和发布依据。使用其他需求管理工具同理：一个事实只指定一个维护位置，其他地方只保留引用。
+使用 `openspec validate --all --strict` 检查规格结构；随包检查器对准包含 `change.md` 和 `cases.json` 的变更目录。`--baseline` 只对比本地 AC 条目与用例，不能感知链接目标的正文变动。新增场景是否都进入 AC 索引及原始规格的差异仍须人工或专门 CI 核对。复核归档前后差异，保留验收和发布依据。使用其他需求管理工具同理：一个事实只指定一个维护位置，其他地方只保留引用。
 
 ## 官方参考
 

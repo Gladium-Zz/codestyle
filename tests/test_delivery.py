@@ -96,3 +96,59 @@ class DeliveryTests(unittest.TestCase):
         self.change = (templates / "change.md").read_text(encoding="utf-8")
         self.data = json.loads((templates / "cases.json").read_text(encoding="utf-8"))
         self.run_check("--plan", code=1)
+
+    def test_baseline_catches_removal_even_with_full_coverage(self):
+        self.cases.pop()
+        self.run_check("--plan")  # AC-03 still has TC-05.
+        msg = self.run_check("--plan", "--baseline", str(EXAMPLE), code=1)
+        self.assertIn("TC-06", msg)
+        self.passing_fixture()
+        msg = self.run_check("--candidate", "artifact:42", "--baseline", str(EXAMPLE), code=1)
+        self.assertIn("TC-06", msg)
+
+    def test_baseline_checks_definition_not_just_ids(self):
+        self.change = self.change.replace("5001 行时", "9001 行时")
+        self.cases[0]["then"] = "只检查响应状态"
+        self.cases[2]["covers"] = ["AC-02"]
+        msg = self.run_check("--plan", "--baseline", str(EXAMPLE), code=1)
+        for expected in ("AC-03", "TC-01", "then", "TC-03", "covers"):
+            self.assertIn(expected, msg)
+
+    def test_baseline_allows_new_tests_results_and_handoff(self):
+        self.change += "\n交接已更新。\n"
+        self.cases[2]["covers"].reverse()
+        self.cases.append(dict(self.cases[0], id="TC-07", given="同一组织存在重名工单"))
+        self.cases.reverse()
+        self.passing_fixture()
+        self.run_check("--candidate", "artifact:42", "--baseline", str(EXAMPLE))
+
+    def test_new_acceptance_condition_requires_review(self):
+        self.change += "\n### AC-04 新增导出格式\n"
+        self.cases.append(dict(self.cases[0], id="TC-07", covers=["AC-04"]))
+        msg = self.run_check("--plan", "--baseline", str(EXAMPLE), code=1)
+        self.assertIn("AC-04", msg)
+
+    def test_bad_or_self_baseline_fails_closed(self):
+        self.run_check("--plan", "--baseline", str(self.folder), code=2)
+        self.run_check("--plan", "--baseline", str(self.folder / "missing"), code=2)
+        template = ROOT / "project" / "docs" / "delivery" / "templates"
+        self.run_check("--plan", "--baseline", str(template), code=1)
+
+    def test_baseline_detects_a_shared_file(self):
+        self.run_check("--plan")
+        other = self.folder / "snapshot"
+        other.mkdir()
+        try:
+            (other / "change.md").symlink_to(self.folder / "change.md")
+        except OSError as exc:
+            self.skipTest(str(exc))
+        msg = self.run_check("--plan", "--baseline", str(other), code=2)
+        self.assertIn("独立", msg)
+
+    def test_new_pending_case_still_blocks_candidate(self):
+        extra = dict(self.cases[0], id="TC-07")
+        self.passing_fixture()
+        self.cases.append(extra)
+        self.run_check("--plan", "--baseline", str(EXAMPLE))
+        msg = self.run_check("--candidate", "artifact:42", "--baseline", str(EXAMPLE), code=1)
+        self.assertIn("TC-07 未通过", msg)

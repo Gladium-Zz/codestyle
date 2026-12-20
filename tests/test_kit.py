@@ -1,0 +1,50 @@
+"""Smoke checks for a checkout or an unpacked kit; no platform CLI needed."""
+from pathlib import Path
+import re
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+PROJECT = ROOT / "project"
+
+
+class KitTests(unittest.TestCase):
+    def test_relative_markdown_links(self):
+        for path in ROOT.rglob("*.md"):
+            if ".git" in path.parts:
+                continue
+            text = path.read_text(encoding="utf-8")
+            self.assertEqual(text.count("```") % 2, 0, path)
+            for ref in re.findall(r"\]\(([^)]+)\)", text):
+                if ref.startswith(("https://", "http://", "#")):
+                    continue
+                target = (path.parent / ref.split("#", 1)[0]).resolve()
+                self.assertTrue(target.is_relative_to(ROOT) and target.is_file(), (path, ref))
+
+    def test_shared_read_only_roles(self):
+        for role in ("delivery-design", "delivery-qa", "delivery-review"):
+            prompts = set()
+            for platform in (".opencode", ".claude", ".codebuddy"):
+                path = PROJECT / platform / "agents" / (role + ".md")
+                pre, header, body = path.read_text(encoding="utf-8").split("---", 2)
+                self.assertFalse(pre)
+                self.assertIn("description:", header)
+                if platform == ".opencode":
+                    self.assertIn("mode: subagent", header)
+                    rules = re.findall(r'action: ([^,]+), resource: [^,]+, effect: (\w+)', header)
+                    self.assertEqual(rules[0], ('"*"', "deny"))
+                    self.assertTrue(any(effect == "allow" for _, effect in rules))
+                    self.assertTrue(all(action == "read" for action, _ in rules[1:]))
+                else:
+                    self.assertIn(f"name: {role}", header.splitlines())
+                    self.assertIn("tools: Read", header.splitlines())
+                for ref in re.findall(r"docs/delivery/[\w./-]+", body):
+                    self.assertTrue((PROJECT / ref).is_file(), (path, ref))
+                prompts.add(body.strip())
+            self.assertEqual(len(prompts), 1, role)
+
+    def test_portable_rules_are_in_both_entry_points(self):
+        for path in (ROOT / "START.md", PROJECT / "AGENTS.md"):
+            text = path.read_text(encoding="utf-8")
+            for rule in ("L1", "L2", "L3", "L4", "探索", "工程", "维护", "轻量", "标准", "增强"):
+                self.assertIn(rule, text)
